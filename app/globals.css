@@ -1,0 +1,368 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   HOPE4YOUTH DESIGN SYSTEM
+   Brand colors, fonts, and shared styles live here.
+   To change a brand color, edit its value in the @theme block below.
+   ========================================================================== */
+
+@theme {
+  /* Brand palette (from the Hope4Youth reference document) */
+  --color-coral: #e98272;
+  --color-periwinkle: #b9c4eb;
+  --color-pink: #e8a6b8;
+  --color-teal: #69cfcf;
+  --color-yellow: #f8e6a6;
+  --color-cream: #fffdf9;
+
+  /* Supporting tones (added for readable text and depth) */
+  --color-ink: #221e3a; /* main text + dark sections */
+  --color-ink-soft: #524c6e; /* secondary text */
+  --color-coral-deep: #b0432f; /* coral dark enough for small text */
+  --color-sand: #f7f0e5; /* slightly deeper warm background */
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-hanken), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, "Cascadia Mono", monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-coral);
+    color: var(--color-ink);
+  }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-yellow);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Page-width container with fluid side gutters */
+  .wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);
+  }
+
+  /* Large editorial headline style */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 380;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-variation-settings: "SOFT" 60, "opsz" 144;
+  }
+  .display em,
+  .display .em {
+    font-style: italic;
+    font-weight: 340;
+    letter-spacing: -0.04em;
+  }
+
+  .serif {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 60, "opsz" 40;
+    letter-spacing: -0.015em;
+  }
+
+  /* Small uppercase label */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Animated underline for text links */
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.5s var(--ease-expo);
+  }
+  .link-line:hover,
+  .link-line:focus-visible {
+    background-size: 0% 1.5px;
+    background-position: 100% 100%;
+  }
+  .link-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.5s var(--ease-expo);
+  }
+  .link-grow:hover,
+  .link-grow:focus-visible,
+  .link-grow[aria-current="page"] {
+    background-size: 100% 1.5px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-cream);
+    --btn-fill: var(--color-coral);
+    --btn-fill-fg: var(--color-ink);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.75rem 0.7rem 1.5rem;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 0.45s var(--ease-expo);
+    border: 1.5px solid var(--btn-border, var(--btn-bg));
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--btn-fill);
+    border-radius: inherit;
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease-expo);
+    z-index: -1;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    color: var(--btn-fill-fg);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: var(--btn-fg);
+    color: var(--btn-bg);
+    flex: none;
+    overflow: hidden;
+    transition: background 0.45s var(--ease-expo), color 0.45s var(--ease-expo);
+  }
+  .btn:hover .btn-arrow,
+  .btn:focus-visible .btn-arrow {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .btn-arrow svg {
+    transition: transform 0.5s var(--ease-expo);
+  }
+  .btn:hover .btn-arrow svg,
+  .btn:focus-visible .btn-arrow svg {
+    transform: translate(2px, -2px) rotate(0deg);
+  }
+  .btn-coral {
+    --btn-bg: var(--color-coral);
+    --btn-fg: var(--color-ink);
+    --btn-fill: var(--color-ink);
+    --btn-fill-fg: var(--color-cream);
+  }
+  .btn-coral .btn-arrow {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .btn-coral:hover .btn-arrow,
+  .btn-coral:focus-visible .btn-arrow {
+    background: var(--color-coral);
+    color: var(--color-ink);
+  }
+  .btn-cream {
+    --btn-bg: var(--color-cream);
+    --btn-fg: var(--color-ink);
+    --btn-fill: var(--color-yellow);
+    --btn-fill-fg: var(--color-ink);
+  }
+  .btn-cream .btn-arrow {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .btn-outline {
+    --btn-bg: transparent;
+    --btn-fg: currentColor;
+    --btn-border: currentColor;
+    --btn-fill: var(--color-ink);
+    --btn-fill-fg: var(--color-cream);
+  }
+  .btn-outline .btn-arrow {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .btn-outline:hover .btn-arrow,
+  .btn-outline:focus-visible .btn-arrow {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .on-dark .btn-outline {
+    --btn-fill: var(--color-cream);
+    --btn-fill-fg: var(--color-ink);
+  }
+  .on-dark .btn-outline .btn-arrow {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .on-dark .btn-outline:hover .btn-arrow,
+  .on-dark .btn-outline:focus-visible .btn-arrow {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .btn-sm {
+    padding: 0.45rem 0.5rem 0.45rem 1.1rem;
+    font-size: 0.9375rem;
+    gap: 0.6rem;
+  }
+  .btn-sm .btn-arrow {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  /* ---------- Marquee ---------- */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Bio cards that "How we’re organized" links jump to */
+  .bio-card {
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 6.5rem;
+  }
+  .bio-card::before {
+    content: "";
+    position: absolute;
+    inset: -1rem;
+    border-radius: 1.25rem;
+    background: var(--color-yellow);
+    opacity: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .bio-card.is-arrived::before {
+    animation: arrive 1.8s var(--ease-expo);
+  }
+  .bio-card:focus {
+    outline: none;
+  }
+  .bio-card:focus-visible::before {
+    opacity: 0.35;
+  }
+
+  /* Masked word used by animated headlines */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+    padding-inline: 0.04em;
+    margin-inline: -0.04em;
+  }
+  .word {
+    display: inline-block;
+    will-change: transform;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes arrive {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* Respect people who prefer less motion: content is always visible and still. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .tg-dot {
+    display: none;
+  }
+}

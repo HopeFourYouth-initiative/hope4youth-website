@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+next-env.d.ts
+*.tsbuildinfo
+
+# local environment files
+.env*.local
+
+# editor / tooling
+.vscode/
+.idea/
+.claude/
+
+# original source files (kept on this computer, not needed by the website —
+# the optimized versions live in public/images/)
+/pics h4y/
+/Download all 30 transparent PNGs 2/
+/graphics for website (30) with transparent backgrounds.zip
+/2.png
+/3.png
+/4.png

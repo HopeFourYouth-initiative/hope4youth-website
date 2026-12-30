@@ -1,0 +1,56 @@
+# Builds the site and publishes it to GitHub Pages.
+#
+# One-time setup in the GitHub repository:
+#   Settings -> Pages -> Build and deployment -> Source: "GitHub Actions"
+#
+# After that, every push to the `main` branch publishes the site. You can also
+# run it by hand from the Actions tab ("Deploy to GitHub Pages" -> "Run workflow").
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: npm ci
+      - run: npm run build
+        env:
+          # "/REPO-NAME" for https://USERNAME.github.io/REPO-NAME/, or "" for a custom domain
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Full public address, used for social previews and the sitemap
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+      # Tells GitHub Pages not to ignore the _next folder (also included from /public)
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
