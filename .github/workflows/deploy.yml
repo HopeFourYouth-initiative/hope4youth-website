@@ -31,14 +31,39 @@ jobs:
           node-version: 22
           cache: npm
       - uses: actions/configure-pages@v5
-        id: pages
+      # Work out the address the site is served from. This is taken from the
+      # repository name on purpose: configure-pages can report an out-of-date
+      # address (for example after the repository is renamed), which makes every
+      # stylesheet, script, image and page link point at a folder that does not exist.
+      #   - public/CNAME present (custom domain)   -> https://that-domain/      (no sub-folder)
+      #   - repository named OWNER.github.io        -> https://owner.github.io/  (no sub-folder)
+      #   - any other repository, e.g. "hope4youth-website" -> https://owner.github.io/hope4youth-website/
+      - name: Work out the site address
+        id: site
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ -s public/CNAME ]; then
+            base=""; url="https://$(head -n1 public/CNAME | tr -d "[:space:]")"
+          elif [ "${repo,,}" = "${owner}.github.io" ]; then
+            base=""; url="https://${owner}.github.io"
+          else
+            base="/${repo}"; url="https://${owner}.github.io/${repo}"
+          fi
+          echo "base_path=$base" >> "$GITHUB_OUTPUT"
+          echo "site_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Building for $url/ (base path: ${base:-none})"
       - run: npm ci
       - run: npm run build
         env:
-          # "/REPO-NAME" for https://USERNAME.github.io/REPO-NAME/, or "" for a custom domain
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Full public address, used for social previews and the sitemap
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.site.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.site_url }}
+      # Safety check: stop before publishing if the pages were built for the wrong address
+      - name: Check the build matches the site address
+        run: |
+          base="${{ steps.site.outputs.base_path }}"
+          grep -q "href=\"$base/_next/static/" out/index.html || { echo "::error::out/index.html does not use base path '$base'"; exit 1; }
+          test -f out/404.html
       # Tells GitHub Pages not to ignore the _next folder (also included from /public)
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
